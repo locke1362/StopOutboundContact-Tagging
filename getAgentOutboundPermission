@@ -1,0 +1,45 @@
+import boto3
+import logging
+import json
+import botocore
+import os
+
+def lambda_handler(event, context):
+    print (event)
+    #print(type(event))
+
+    #Get the Agent ID from the ARN from Connect
+    arn = event['Details']['Parameters']
+    #print(type(arn))
+    arn2 = arn['agentARN']
+
+    #Get just the Agent ID form the ARN
+    parts = arn2.split('/')
+    agentID = parts[-1]
+    
+
+    #Get the Language Tag of the Agent using DescribeUser API
+    connect_client = boto3.client('connect')
+
+    # Replace 'your_instance_id' with the actual ID of your Amazon Connect instance
+    instance_id = os.environ.get("CONNECT_INSTANCE_ID")
+
+    # Replace 'agent_user_id' with the actual ID of the agent user
+    agent_user_id = agentID
+
+    response = connect_client.describe_user(InstanceId=instance_id, UserId=agent_user_id)
+    #print(response)
+    
+    tags = response['User']['Tags']['blockOutbound']
+    #print(firstValue)
+    print(tags)
+    print (type(tags))
+    
+    # Return the extracted tags
+    return {
+        'statusCode': 200,
+        'blockOutbound': tags
+    }
+    
+
+    

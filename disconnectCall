@@ -1,0 +1,72 @@
+import json
+import boto3
+omport os
+
+def lambda_handler(event, context):
+    """
+    Lambda to stop an active Amazon Connect contact.
+    Expects event = {
+        "instanceId": "your-connect-instance-id",
+        "contactId": "the-contact-id-to-stop"
+    """
+    print("Lambda function started")
+    print(f"Received event: {json.dumps(event)}")
+    
+    connect = boto3.client('connect')
+    
+    # Define instance ID
+    instance_id = os.environ.get("CONNECT_INSTANCE_ID")
+    
+    try:
+        contact_id = event['Details']['Parameters']['contact_id']
+        print(f"Extracted contact_id: {contact_id}")
+    except KeyError as e:
+        print(f"ERROR: Failed to extract contact_id from event: {str(e)}")
+        return {
+            'statusCode': 400,
+            'body': json.dumps({
+                'error': f'Missing required parameter in event structure: {str(e)}'
+            })
+        }
+    
+    if not instance_id or not contact_id:
+        print("ERROR: Missing instance_id or contact_id")
+        return {
+            'statusCode': 400,
+            'body': json.dumps({
+                'error': 'Missing required parameter: instanceId or contactId'
+            })
+        }
+
+    try:
+        print(f"Attempting to stop contact {contact_id} on instance {instance_id}")
+        response = connect.stop_contact(
+            InstanceId=instance_id,
+            ContactId=contact_id
+        )
+        print(f"Success! Response: {json.dumps(response, default=str)}")
+        return {
+            'statusCode': 200,
+            'message': 'Contact stopped successfully'
+        }
+
+    except connect.exceptions.InvalidRequestException as e:
+        print(f"ERROR: InvalidRequestException - {str(e)}")
+        return {
+            'statusCode': 400,
+            'body': json.dumps({'error': str(e)})
+        }
+
+    except connect.exceptions.ContactNotFoundException as e:
+        print(f"ERROR: ContactNotFoundException - {str(e)}")
+        return {
+            'statusCode': 404,
+            'body': json.dumps({'error': str(e)})
+        }
+
+    except Exception as e:
+        print(f"ERROR: Unexpected exception - {str(e)}")
+        return {
+            'statusCode': 500,
+            'body': json.dumps({'error': str(e)})
+        }

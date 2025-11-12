@@ -1,0 +1,195 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "d5e792a8-c82a-492f-bc65-f55f93210175",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "d5e792a8-c82a-492f-bc65-f55f93210175": {
+        "position": {
+          "x": 150.4,
+          "y": 111.2
+        }
+      },
+      "3cb619c5-8596-42d3-a669-69df93aaa5e4": {
+        "position": {
+          "x": 974.4,
+          "y": 147.2
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "disconnectCall"
+          },
+          "LambdaInvocationAttributes": {
+            "contact_id": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "contact_id": true
+        }
+      },
+      "a3d1c938-5abe-4164-ae0a-09bbafc26887": {
+        "position": {
+          "x": 398.4,
+          "y": 149.6
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "blockOutbound"
+          },
+          "LambdaInvocationAttributes": {
+            "agentARN": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "agentARN": true
+        }
+      },
+      "f5ad08c4-9026-44ba-b3b4-4c7a6504b4a5": {
+        "position": {
+          "x": 1460,
+          "y": 361.6
+        }
+      },
+      "361da017-dcdf-47e7-b569-7c37e12e3dda": {
+        "position": {
+          "x": 732,
+          "y": 190.4
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "080b2057-84ea-4b5a-b579-0d8011c884e8",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "yes"
+          }
+        ]
+      },
+      "54a61b03-ef97-4e14-85d7-a7b381fdc38a": {
+        "position": {
+          "x": 974.4,
+          "y": 401.6
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "Simple Outbound",
+    "description": "",
+    "type": "outboundWhisper",
+    "status": "published",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "d5e792a8-c82a-492f-bc65-f55f93210175",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "a3d1c938-5abe-4164-ae0a-09bbafc26887"
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:287232371274:function:disconnectCall",
+        "InvocationTimeLimitSeconds": "3",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "contact_id": "$.ContactId"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "3cb619c5-8596-42d3-a669-69df93aaa5e4",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "f5ad08c4-9026-44ba-b3b4-4c7a6504b4a5",
+        "Errors": [
+          {
+            "NextAction": "f5ad08c4-9026-44ba-b3b4-4c7a6504b4a5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:287232371274:function:blockOutbound",
+        "InvocationTimeLimitSeconds": "3",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "agentARN": "$.Agent.ARN"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "a3d1c938-5abe-4164-ae0a-09bbafc26887",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "361da017-dcdf-47e7-b569-7c37e12e3dda",
+        "Errors": [
+          {
+            "NextAction": "361da017-dcdf-47e7-b569-7c37e12e3dda",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "f5ad08c4-9026-44ba-b3b4-4c7a6504b4a5",
+      "Type": "EndFlowExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.blockOutbound"
+      },
+      "Identifier": "361da017-dcdf-47e7-b569-7c37e12e3dda",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "54a61b03-ef97-4e14-85d7-a7b381fdc38a",
+        "Conditions": [
+          {
+            "NextAction": "3cb619c5-8596-42d3-a669-69df93aaa5e4",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "yes"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "54a61b03-ef97-4e14-85d7-a7b381fdc38a",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "This is a call from AnyGov"
+      },
+      "Identifier": "54a61b03-ef97-4e14-85d7-a7b381fdc38a",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "f5ad08c4-9026-44ba-b3b4-4c7a6504b4a5"
+      }
+    }
+  ]
+}
